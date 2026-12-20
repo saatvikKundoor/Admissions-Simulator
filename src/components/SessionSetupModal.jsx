@@ -118,7 +118,7 @@ export default function SessionSetupModal({ value, onChange, onClose, onBegin, m
                onChange(next)
              }}
             className="w-full h-2 cursor-pointer"
-          />
+g          />
           <div className="flex justify-between mt-1">
             <span style={{ fontFamily: "'JetBrains Mono', monospace" }}
                   className="text-xs text-slate-400">{MIN}</span>

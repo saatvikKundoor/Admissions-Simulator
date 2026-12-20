@@ -11,7 +11,7 @@
 // touchstart anywhere on the page and retries, then removes itself.
 
 const STORAGE_KEY_VOLUME = 'musicVolume'
-const DEFAULT_VOLUME = 0.5
+const DEFAULT_VOLUME = 0
 const TRACK_SRC = '/audio/CGPM.mp3'
 
 let audioEl = null
