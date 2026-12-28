@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { playReveal, playClick, playToggleClick, playCountTick } from '../lib/uiSfx'
 import ProfileReviewModal from './ProfileReviewModal'
 import CollegeInfoButton from './CollegeInfoButton'
+import DailyCountdown from './DailyCountdown'
 
 function SearchIcon({ className }) {
   return (
@@ -80,7 +81,7 @@ function formatDuration(ms) {
 
 const COUNT_DURATION_MS = 600
 
-export default function RevealScreen({ profile, guesses, onNext, onEndSession, elapsedMs, isLastRound }) {
+export default function RevealScreen({ profile, guesses, mode, onNext, onHome, onPlayUnlimited, nextResetAt, skewMs, elapsedMs }) {
   const schools = sortByOutcome(profile.schools ?? [])
   const [visibleCount, setVisibleCount] = useState(0)
   const [countDisplay, setCountDisplay] = useState(0)
@@ -254,36 +255,33 @@ export default function RevealScreen({ profile, guesses, onNext, onEndSession, e
           Check Profile
         </button>
 
-        <div className="flex items-center gap-3">
-        {isLastRound ? (
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {mode === 'daily' && nextResetAt && (
+            <p style={{ fontFamily: "'JetBrains Mono', monospace" }}
+              className="text-xs text-slate-500 text-center sm:mr-2">
+              Next daily in <DailyCountdown resetAt={nextResetAt} skewMs={skewMs} />
+            </p>
+          )}
           <button
-            onClick={() => { playClick(); onNext() }}
+            onClick={() => { playToggleClick(); onHome() }}
+            style={{ fontFamily: "'Inter', sans-serif" }}
+            className="px-6 py-3 rounded-xl font-semibold text-sm tracking-wide transition-colors
+                      border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+          >
+            Home
+          </button>
+          <button
+            onClick={() => {
+              playClick()
+              if (mode === 'daily') onPlayUnlimited()
+              else onNext()
+            }}
             style={{ fontFamily: "'Inter', sans-serif" }}
             className="px-8 py-3 rounded-xl font-semibold text-sm tracking-wide
-                       bg-slate-900 text-white hover:bg-slate-700 transition-colors"
+                      bg-slate-900 text-white hover:bg-slate-700 transition-colors"
           >
-            Session Results →
+            {mode === 'daily' ? 'Play Unlimited →' : 'Next Applicant →'}
           </button>
-        ) : (
-          <>
-            <button
-              onClick={() => { playToggleClick(); onEndSession() }}
-              style={{ fontFamily: "'Inter', sans-serif" }}
-              className="px-6 py-3 rounded-xl font-semibold text-sm tracking-wide transition-colors
-                         border border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
-            >
-              End Session
-            </button>
-            <button
-              onClick={() => { playClick(); onNext() }}
-              style={{ fontFamily: "'Inter', sans-serif" }}
-              className="px-8 py-3 rounded-xl font-semibold text-sm tracking-wide
-                         bg-slate-900 text-white hover:bg-slate-700 transition-colors"
-            >
-              Next Applicant →
-            </button>
-          </>
-        )}
         </div>
       </div>
 

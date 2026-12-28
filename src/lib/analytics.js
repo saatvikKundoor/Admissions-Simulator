@@ -8,27 +8,27 @@ function gtagSafe(...args) {
   window.gtag(...args)
 }
 
-export function trackStartGameClick() {
-  gtagSafe('event', 'start_game_click')
+export function trackStartGameClick(mode) {
+  gtagSafe('event', 'start_game_click', { mode })
 }
 
 export function trackGameSessionStart(sessionLength) {
   gtagSafe('event', 'game_session_start', { session_length: sessionLength })
 }
 
-export function trackLevelStart(roundNumber) {
-  gtagSafe('event', 'level_start', { level_name: `round_${roundNumber}` })
+export function trackLevelStart(levelName) {
+  gtagSafe('event', 'level_start', { level_name: levelName })
 }
 
-export function trackLevelEnd(roundNumber, correct, total) {
+export function trackLevelEnd(levelName, correct, total) {
   gtagSafe('event', 'level_end', {
-    level_name: `round_${roundNumber}`,
+    level_name: levelName,
     success: total > 0 && correct / total >= 0.5,
   })
 }
 
-export function trackPostScore(roundNumber, correct) {
-  gtagSafe('event', 'post_score', { level: roundNumber, score: correct })
+export function trackPostScore(levelName, correct) {
+  gtagSafe('event', 'post_score', { level: levelName, score: correct })
 }
 
 export function trackGameSessionComplete({ correct, total, profileCount, endedEarly }) {

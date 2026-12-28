@@ -12,6 +12,8 @@ import { playClick } from '../lib/uiSfx'
 import SocialLinks from './SocialLinks'
 import MusicMenu from './MusicMenu'
 import FilterButton from './FilterButton'
+import DailyCountdown from './DailyCountdown'
+import { dailyLabel } from '../lib/daily'
 
 const ICON = {
   Admitted:   '/icons/admitted.png',
@@ -58,11 +60,16 @@ const STEP_COLORS = {
   sky:      'bg-[#D4EAF5]',
 }
 
-export default function LandingPage({ onStart, onSubmitProfile, onPrivacyPolicy, onCookieSettings, filters, onFiltersChange }) {
+export default function LandingPage({
+  daily, dailyError, dailyResult, unlimitedUnlocked,
+  onPlayDaily, onPlayUnlimited, onRefreshDaily,
+  onSubmitProfile, onPrivacyPolicy, onCookieSettings,
+  filters, onFiltersChange,
+  }) {
   return (
     <div className="min-h-screen bg-[#F2F0EB] paper-grain relative">
       <div className="absolute top-6 right-6 md:right-10 lg:right-16 z-10 flex items-center gap-2">
-        <FilterButton filters={filters} onChange={onFiltersChange} />
+        {unlimitedUnlocked && <FilterButton filters={filters} onChange={onFiltersChange} />}
         <MusicMenu />
       </div>
       <div className="max-w-6xl mx-auto px-6 md:px-10 lg:px-16 py-14 md:py-20">
@@ -126,27 +133,54 @@ export default function LandingPage({ onStart, onSubmitProfile, onPrivacyPolicy,
           </div>
         </div>
 
-        {/* ── Action row: Start Game on the left, room reserved on the
-            right for other game-mode entry points ── */}
-        <div className="flex items-center justify-between gap-6 mb-14">
-          <div className="flex items-center gap-4">
+        <div className="mb-14">
+          <div className="flex flex-wrap items-center gap-4 mb-3">
+            {dailyError ? (
+              <>
+                <p className="text-sm text-red-500">Couldn't load today's applicant.</p>
+                <button
+                  onClick={() => { playClick(); onRefreshDaily() }}
+                  className="px-6 py-3 rounded-xl font-semibold text-sm border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
+                >
+                  Retry
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => { playClick(); onPlayDaily() }}
+                disabled={!daily}
+                style={{ fontFamily: "'Inter', sans-serif" }}
+                className="px-10 py-4 rounded-xl font-semibold text-lg tracking-wide transition-colors
+                          bg-slate-900 text-white hover:bg-slate-700
+                          disabled:bg-slate-300 disabled:cursor-not-allowed"
+              >
+                {!daily ? 'Loading…' : dailyResult ? "View today's results →" : `Play ${dailyLabel(daily)} →`}
+              </button>
+            )}
             <button
-              onClick={() => { playClick(); onStart() }}
+              onClick={() => { playClick(); onPlayUnlimited() }}
+              disabled={!unlimitedUnlocked}
               style={{ fontFamily: "'Inter', sans-serif" }}
-              className="px-10 py-4 rounded-xl font-semibold text-lg tracking-wide
-                         bg-slate-900 text-white hover:bg-slate-700 transition-colors"
+              className="px-8 py-4 rounded-xl font-semibold text-lg tracking-wide transition-colors
+                        border border-slate-300 bg-white text-slate-700 hover:bg-slate-50
+                        disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
             >
-              Start Game →
+              Unlimited →
             </button>
-            <p style={{ fontFamily: "'JetBrains Mono', monospace" }}
-               className="text-slate-400 text-xs">
-              No signup or log-in required.
-            </p>
           </div>
-
-          {/* Reserved for additional mode buttons */}
-          <div className="flex items-center gap-3" />
-        </div> 
+          <p style={{ fontFamily: "'JetBrains Mono', monospace" }} className="text-slate-400 text-xs">
+            {dailyResult && daily ? (
+              <>
+                You got {dailyResult.correct} of {dailyResult.total} today. Next daily in{' '}
+                <DailyCountdown resetAt={daily.next_reset_at} skewMs={daily.skewMs} onExpire={onRefreshDaily} />
+              </>
+            ) : unlimitedUnlocked ? (
+              'No signup or log-in required.'
+            ) : (
+              "Finish today's daily to unlock Unlimited."
+            )}
+          </p>
+        </div>
 
         {/* ── Social links ── */}
          <SocialLinks />
